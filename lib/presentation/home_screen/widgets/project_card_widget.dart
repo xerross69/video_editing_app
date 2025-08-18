@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:sizer/sizer.dart';
-
 import '../../../core/app_export.dart';
 
 class ProjectCardWidget extends StatelessWidget {
@@ -8,6 +7,7 @@ class ProjectCardWidget extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onDelete;
+  final VoidCallback onShare;  // Added onShare callback
 
   const ProjectCardWidget({
     Key? key,
@@ -15,6 +15,7 @@ class ProjectCardWidget extends StatelessWidget {
     required this.onTap,
     required this.onLongPress,
     required this.onDelete,
+    required this.onShare,   // Added here
   }) : super(key: key);
 
   @override
@@ -67,22 +68,21 @@ class ProjectCardWidget extends StatelessWidget {
                   ),
                   child: thumbnailUrl.isNotEmpty
                       ? ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: CustomImageWidget(
-                            imageUrl: thumbnailUrl,
-                            width: 20.w,
-                            height: 12.h,
-                            fit: BoxFit.cover,
-                          ),
-                        )
+                    borderRadius: BorderRadius.circular(8),
+                    child: CustomImageWidget(
+                      imageUrl: thumbnailUrl,
+                      width: 20.w,
+                      height: 12.h,
+                      fit: BoxFit.cover,
+                    ),
+                  )
                       : Center(
-                          child: CustomIconWidget(
-                            iconName: 'video_library',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
-                            size: 8.w,
-                          ),
-                        ),
+                    child: CustomIconWidget(
+                      iconName: 'video_library',
+                      color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                      size: 8.w,
+                    ),
+                  ),
                 ),
                 SizedBox(width: 3.w),
 
@@ -93,8 +93,7 @@ class ProjectCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style:
-                            AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
+                        style: AppTheme.lightTheme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
                         maxLines: 2,
@@ -105,17 +104,14 @@ class ProjectCardWidget extends StatelessWidget {
                         children: [
                           CustomIconWidget(
                             iconName: 'calendar_today',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             size: 4.w,
                           ),
                           SizedBox(width: 1.w),
                           Text(
                             formattedDate,
-                            style: AppTheme.lightTheme.textTheme.bodySmall
-                                ?.copyWith(
-                              color: AppTheme
-                                  .lightTheme.colorScheme.onSurfaceVariant,
+                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                              color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -125,17 +121,14 @@ class ProjectCardWidget extends StatelessWidget {
                         children: [
                           CustomIconWidget(
                             iconName: 'access_time',
-                            color: AppTheme
-                                .lightTheme.colorScheme.onSurfaceVariant,
+                            color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             size: 4.w,
                           ),
                           SizedBox(width: 1.w),
                           Text(
                             duration,
-                            style: AppTheme.lightTheme.textTheme.bodySmall
-                                ?.copyWith(
-                              color: AppTheme
-                                  .lightTheme.colorScheme.onSurfaceVariant,
+                            style: AppTheme.lightTheme.textTheme.bodySmall?.copyWith(
+                              color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -144,11 +137,30 @@ class ProjectCardWidget extends StatelessWidget {
                   ),
                 ),
 
-                // More Options
-                CustomIconWidget(
-                  iconName: 'more_vert',
-                  color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
-                  size: 6.w,
+                // More Options: PopupMenuButton for Remove and Share
+                PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    color: AppTheme.lightTheme.colorScheme.onSurfaceVariant,
+                    size: 6.w,
+                  ),
+                  onSelected: (String value) {
+                    if (value == 'remove') {
+                      onDelete();
+                    } else if (value == 'share') {
+                      onShare();
+                    }
+                  },
+                  itemBuilder: (BuildContext context) => [
+                    PopupMenuItem<String>(
+                      value: 'remove',
+                      child: Text('Remove'),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'share',
+                      child: Text('Share'),
+                    ),
+                  ],
                 ),
               ],
             ),
